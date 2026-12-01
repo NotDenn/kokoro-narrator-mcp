@@ -1,0 +1,26 @@
+services:
+  kokoro:
+    image: hangrylabs/kokorotts:v1.0
+    environment:
+      KOKOROTTS_ENABLE_MCP: "1"
+      KOKOROTTS_MCP_BASE_URL: ${PUBLIC_BASE_URL}
+    volumes:
+      - kokoro_data:/app/persistent
+    expose:
+      - "7860"
+    restart: unless-stopped
+
+  gateway:
+    build: ./gateway
+    environment:
+      KOKORO_UPSTREAM: http://kokoro:7860
+      MCP_AUTH_TOKEN: ${MCP_AUTH_TOKEN}
+      PORT: "3000"
+    ports:
+      - "3000:3000"
+    depends_on:
+      - kokoro
+    restart: unless-stopped
+
+volumes:
+  kokoro_data:
